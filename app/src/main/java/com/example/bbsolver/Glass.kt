@@ -28,51 +28,29 @@ object Gl {
         (Color.green(c1) + (Color.green(c2) - Color.green(c1)) * t).toInt(), (Color.blue(c1) + (Color.blue(c2) - Color.blue(c1)) * t).toInt())
 }
 
-/**
- * "Kính lỏng": nền mờ trong suốt + sắc thái màu, ánh sáng phản chiếu ở góc trên trái, đường highlight mảnh sát mép trên,
- * quầng sáng màu nhấn ở góc dưới và viền chuyển sắc (sáng ở góc trên trái, tối dần, rồi sáng nhẹ lại ở góc dưới phải).
- */
+/** Thẻ giao diện phẳng: màu nền đặc, không blur, không phản chiếu hay hiệu ứng kính. */
 class GlassDrawable(private val radius: Float = -1f, private val base: Int = 0, private val tint: Int = 0, private val strength: Float = 1f) : Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rect = RectF(); private val path = Path()
-    private var fillSh: Shader? = null; private var strokeSh: Shader? = null; private var hiSh: Shader? = null; private var glowSh: Shader? = null
+    private val rect = RectF()
     private var r = 0f
-
     override fun onBoundsChange(b: Rect) {
-        rect.set(b); rect.inset(1.5f, 1.5f)
-        if (rect.width() <= 2f || rect.height() <= 2f) { fillSh = null; return }
-        val m = minOf(rect.width(), rect.height()) / 2
+        rect.set(b)
+        val m = minOf(rect.width(), rect.height()) / 2f
         r = if (radius < 0f) m else minOf(radius, m)
-        path.reset(); path.addRoundRect(rect, r, r, Path.Direction.CW)
-        fillSh = if (tint != 0) LinearGradient(0f, rect.top, 0f, rect.bottom, intArrayOf(Gl.scale(tint, 1.2f, 245), Gl.scale(tint, 0.78f, 225)), null, Shader.TileMode.CLAMP)
-        else LinearGradient(0f, rect.top, 0f, rect.bottom, intArrayOf(Gl.white((52 * strength).toInt()), Gl.white((14 * strength).toInt())), null, Shader.TileMode.CLAMP)
-        strokeSh = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(Gl.white(200), Gl.white(36), Gl.white(16), Gl.white(120)), floatArrayOf(0f, 0.38f, 0.7f, 1f), Shader.TileMode.CLAMP)
-        val big = maxOf(rect.width(), rect.height())
-        hiSh = RadialGradient(rect.left + rect.width() * 0.18f, rect.top, big * 0.8f, Gl.white(78), Gl.white(0), Shader.TileMode.CLAMP)
-        glowSh = RadialGradient(rect.right - rect.width() * 0.1f, rect.bottom, big * 0.7f, Gl.withAlpha(Theme.accent, 70), Gl.withAlpha(Theme.accent, 0), Shader.TileMode.CLAMP)
     }
-
     override fun draw(c: Canvas) {
-        if (fillSh == null) return
-        if (base != 0) { p.shader = null; p.style = Paint.Style.FILL; p.color = base; c.drawPath(path, p) }
-        p.style = Paint.Style.FILL; p.shader = fillSh; c.drawPath(path, p)
-        c.save(); c.clipPath(path)
-        p.shader = hiSh; c.drawRect(rect, p)
-        if (tint == 0) { p.shader = glowSh; c.drawRect(rect, p) }
-        p.shader = null; p.style = Paint.Style.STROKE; p.strokeWidth = 1.3f; p.color = Gl.white(if (tint != 0) 110 else 70)
-        c.drawLine(rect.left + r * 0.8f, rect.top + 2.4f, rect.right - r * 0.8f, rect.top + 2.4f, p)
-        c.restore()
-        p.shader = strokeSh; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; c.drawPath(path, p)
-        p.shader = null
+        if (rect.isEmpty) return
+        val color = if (base != 0) base else if (tint != 0) tint else 0xFF182238.toInt()
+        p.shader = null; p.style = Paint.Style.FILL; p.color = color; p.alpha = 255
+        c.drawRoundRect(rect, r, r, p)
+        if (tint != 0 && base == 0) { p.color = Gl.withAlpha(Color.WHITE, 12); c.drawRoundRect(rect.left, rect.top, rect.right, rect.top + rect.height() * 0.42f, r, r, p) }
+        p.color = Gl.withAlpha(Color.BLACK, 35); p.style = Paint.Style.STROKE; p.strokeWidth = 1f; c.drawRoundRect(rect, r, r, p)
     }
-
     override fun setAlpha(a: Int) { p.alpha = a }
     override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity() = PixelFormat.TRANSLUCENT
+    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.OPAQUE
 }
-
-/** Nền cực quang: các quầng sáng màu trôi rất chậm phía sau kính. */
+/** Nền gradient tối, tinh giản, không sử dụng hiệu ứng kính. */
 class AuroraView(ctx: Context) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var t = 0f
@@ -93,9 +71,9 @@ class AuroraView(ctx: Context) : View(ctx) {
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         super.onSizeChanged(w, h, ow, oh)
-        bg = LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(0xFF070A1C.toInt(), 0xFF130B30.toInt(), 0xFF06142B.toInt()), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        bg = LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(0xFF0B1220.toInt(), 0xFF101A2D.toInt(), 0xFF0A1423.toInt()), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         val colors = intArrayOf(Theme.accent, Theme.accent2, 0xFF4B6BFF.toInt(), 0xFFFF4FA3.toInt())
-        orbShaders = colors.indices.map { RadialGradient(0f, 0f, w * rad[it], Gl.withAlpha(colors[it], 150), Gl.withAlpha(colors[it], 0), Shader.TileMode.CLAMP) }
+        orbShaders = colors.indices.map { RadialGradient(0f, 0f, w * rad[it], Gl.withAlpha(colors[it], 48), Gl.withAlpha(colors[it], 0), Shader.TileMode.CLAMP) }
     }
 
     override fun onDraw(c: Canvas) {
@@ -136,7 +114,7 @@ fun LinearLayout.add(v: View, top: Int = 0, w: Int = -1, h: Int = -2): LinearLay
     addView(v, LinearLayout.LayoutParams(w, h).apply { topMargin = context.dpi(top) }); return this
 }
 
-/** Thanh chọn kiểu kính có "viên" trượt mượt. twoLine = dùng làm thanh tab (biểu tượng trên, chữ dưới). */
+/** Thanh điều hướng phân đoạn, phong cách phẳng. twoLine = thanh tab hai dòng. */
 class Segmented(ctx: Context, private val labels: List<String>, sel: Int, private val twoLine: Boolean = false, private val onSel: (Int) -> Unit) : FrameLayout(ctx) {
     private var idx = sel.coerceIn(0, labels.size - 1)
     private val thumb = View(ctx)
@@ -237,7 +215,7 @@ class GlassSlider(ctx: Context, private val min: Float, private val max: Float, 
     }
 }
 
-/** Nút nguồn lớn bằng kính; khi đang chạy sáng màu nhấn và có vòng sóng lan tỏa. */
+/** Nút nguồn lớn, màu đặc; khi đang chạy có vòng báo trạng thái. */
 class PowerButton(ctx: Context) : View(ctx) {
     var running = false
         set(v) { field = v; syncPulse(); invalidate() }
