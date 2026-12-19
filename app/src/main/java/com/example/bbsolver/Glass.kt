@@ -135,7 +135,7 @@ class Segmented(ctx: Context, private val labels: List<String>, sel: Int, privat
 
     init {
         background = if (Theme.liquidGlass) GlassDrawable(ctx.dp(22f), base = 0xA91A2940.toInt()) else GradientDrawable().apply { setColor(0xFF111B2B.toInt()); cornerRadius = ctx.dp(22f); setStroke(ctx.dpi(1), 0xFF26364D.toInt()) }
-        thumb.background = if (Theme.liquidGlass) GlassDrawable(ctx.dp(18f), tint = Theme.accent, base = 0xB92B3D5B.toInt()) else GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) }
+        thumb.background = if (Theme.liquidGlass) GlassDrawable(ctx.dp(18f), tint = Theme.accent, base = 0xB92B3D5B.toInt()) else GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = ctx.dp(18f) }
         addView(thumb, FrameLayout.LayoutParams(0, 0).apply { setMargins(pad, pad, pad, pad) })
         labels.forEachIndexed { i, l ->
             val t = TextView(ctx).apply {
