@@ -29,27 +29,37 @@ object Gl {
         (Color.green(c1) + (Color.green(c2) - Color.green(c1)) * t).toInt(), (Color.blue(c1) + (Color.blue(c2) - Color.blue(c1)) * t).toInt())
 }
 
-/** Thẻ giao diện phẳng: màu nền đặc, không blur, không phản chiếu hay hiệu ứng kính. */
+/** Drawable Liquid Glass: lớp kính bán trong, highlight, viền sáng và phản xạ màu. Không dùng blur-behind trên game. */
 class GlassDrawable(private val radius: Float = -1f, private val base: Int = 0, private val tint: Int = 0, private val strength: Float = 1f) : Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
     private var r = 0f
-    override fun onBoundsChange(b: Rect) {
-        rect.set(b)
-        val m = minOf(rect.width(), rect.height()) / 2f
-        r = if (radius < 0f) m else minOf(radius, m)
-    }
+    override fun onBoundsChange(b: Rect) { rect.set(b); val m = minOf(rect.width(), rect.height()) / 2f; r = if (radius < 0f) m else minOf(radius, m) }
     override fun draw(c: Canvas) {
         if (rect.isEmpty) return
-        val color = if (base != 0) base else if (tint != 0) tint else 0xFF182238.toInt()
-        p.shader = null; p.style = Paint.Style.FILL; p.color = color; p.alpha = 255
-        c.drawRoundRect(rect, r, r, p)
-        if (tint != 0 && base == 0) { p.color = Gl.withAlpha(Color.WHITE, 12); c.drawRoundRect(rect.left, rect.top, rect.right, rect.top + rect.height() * 0.42f, r, r, p) }
-        p.color = Gl.withAlpha(Color.BLACK, 35); p.style = Paint.Style.STROKE; p.strokeWidth = 1f; c.drawRoundRect(rect, r, r, p)
+        val fallback = if (base != 0) base else 0xFF182238.toInt()
+        if (!Theme.liquidGlass) {
+            p.shader = null; p.style = Paint.Style.FILL; p.color = fallback; p.alpha = 255; c.drawRoundRect(rect, r, r, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 1f; p.color = 0xFF34445D.toInt(); c.drawRoundRect(rect, r, r, p); return
+        }
+        val glassBase = if (base != 0) base else 0xB91B2940.toInt()
+        p.style = Paint.Style.FILL; p.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(Gl.withAlpha(0xFF536987.toInt(), 105), glassBase, Gl.withAlpha(0xFF101A2C.toInt(), 215)), floatArrayOf(0f, 0.42f, 1f), Shader.TileMode.CLAMP)
+        c.drawRoundRect(rect, r, r, p); p.shader = null
+        if (tint != 0) { p.color = Gl.withAlpha(tint, 24); c.drawRoundRect(rect, r, r, p) }
+        val inset = maxOf(1f, rect.height() * 0.035f)
+        val inner = RectF(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset)
+        p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1f, rect.height() * 0.012f)
+        p.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0xBFFFFFFF.toInt(), 0x38FFFFFF, 0x18FFFFFF, 0x78FFFFFF), null, Shader.TileMode.CLAMP)
+        c.drawRoundRect(inner, maxOf(0f, r - inset), maxOf(0f, r - inset), p); p.shader = null
+        p.style = Paint.Style.FILL
+        p.shader = LinearGradient(0f, rect.top, 0f, rect.top + rect.height() * 0.52f, intArrayOf(0x35FFFFFF, 0x12FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+        c.drawRoundRect(rect.left + inset, rect.top + inset, rect.right - inset, rect.top + rect.height() * 0.52f, maxOf(0f, r - inset), maxOf(0f, r - inset), p); p.shader = null
+        p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1f, rect.height() * 0.025f); p.color = Gl.withAlpha(Theme.accent2, 38)
+        c.drawRoundRect(RectF(rect.left + 2, rect.top + 2, rect.right - 2, rect.bottom - 2), maxOf(0f, r - 2), maxOf(0f, r - 2), p)
     }
-    override fun setAlpha(a: Int) { p.alpha = a }
-    override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }
-    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.OPAQUE
+    override fun setAlpha(a: Int) { p.alpha = a; invalidateSelf() }
+    override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf; invalidateSelf() }
+    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 /** Nền gradient tối, tinh giản, không sử dụng hiệu ứng kính. */
 class AuroraView(ctx: Context) : View(ctx) {
@@ -107,7 +117,7 @@ fun Context.tv(t: String, sp: Float, color: Int = Color.WHITE, bold: Boolean = f
 
 fun Context.glassButton(t: String, primary: Boolean = false, onClick: () -> Unit): TextView = tv(t, 15f, Color.WHITE, true).apply {
     gravity = Gravity.CENTER; setPadding(dpi(20), dpi(14), dpi(20), dpi(14))
-    background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) } else GradientDrawable().apply { setColor(0xFF202C40.toInt()); cornerRadius = dp(18f); setStroke(dpi(1), 0xFF34445D.toInt()) }
+    background = if (Theme.liquidGlass) GlassDrawable(dp(18f), base = 0xB91B2940.toInt(), tint = if (primary) Theme.accent else 0) else if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) } else GradientDrawable().apply { setColor(0xFF202C40.toInt()); cornerRadius = dp(18f); setStroke(dpi(1), 0xFF34445D.toInt()) }
     pressable(); setOnClickListener { onClick() }
 }
 
@@ -124,8 +134,8 @@ class Segmented(ctx: Context, private val labels: List<String>, sel: Int, privat
     private val pad = ctx.dpi(4)
 
     init {
-        background = GradientDrawable().apply { setColor(0xFF111B2B.toInt()); cornerRadius = dp(22f); setStroke(ctx.dpi(1), 0xFF26364D.toInt()) }
-        thumb.background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) }
+        background = if (Theme.liquidGlass) GlassDrawable(dp(22f), base = 0xA91A2940.toInt()) else GradientDrawable().apply { setColor(0xFF111B2B.toInt()); cornerRadius = dp(22f); setStroke(ctx.dpi(1), 0xFF26364D.toInt()) }
+        thumb.background = if (Theme.liquidGlass) GlassDrawable(dp(18f), tint = Theme.accent, base = 0xB92B3D5B.toInt()) else GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) }
         addView(thumb, FrameLayout.LayoutParams(0, 0).apply { setMargins(pad, pad, pad, pad) })
         labels.forEachIndexed { i, l ->
             val t = TextView(ctx).apply {
