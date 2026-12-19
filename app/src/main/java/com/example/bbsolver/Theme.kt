@@ -14,9 +14,11 @@ object Theme {
         0xFF3B8CFF.toInt() to 0xFF9B7BFF.toInt(),   // xanh dương · tím
         0xFF4CC93A.toInt() to 0xFF2ED6A0.toInt())   // lục · ngọc
     var idx = 0
+    var liquidGlass = true
     val accent: Int get() = PALETTES[idx].first
     val accent2: Int get() = PALETTES[idx].second
-    fun load(c: Context) { idx = c.getSharedPreferences("ui", 0).getInt("accent", 0).coerceIn(0, PALETTES.size - 1) }
+    fun load(c: Context) { val p = c.getSharedPreferences("ui", 0); idx = p.getInt("accent", 0).coerceIn(0, PALETTES.size - 1); liquidGlass = p.getBoolean("liquid_glass", true) }
+    fun setLiquidGlass(c: Context, v: Boolean) { c.getSharedPreferences("ui", 0).edit().putBoolean("liquid_glass", v).apply(); liquidGlass = v }
     fun set(c: Context, i: Int) { c.getSharedPreferences("ui", 0).edit().putInt("accent", i).apply(); idx = i }
     fun animated(c: Context) = c.getSharedPreferences("ui", 0).getBoolean("anim", true)
     fun setAnimated(c: Context, v: Boolean) { c.getSharedPreferences("ui", 0).edit().putBoolean("anim", v).apply() }
