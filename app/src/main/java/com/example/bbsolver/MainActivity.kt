@@ -80,8 +80,8 @@ class MainActivity : Activity() {
     private fun row(): LinearLayout = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     private fun scroll(c: LinearLayout) = ScrollView(this).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(c, FrameLayout.LayoutParams(-1, -2)) }
     private fun card(radius: Float = 24f, pad: Int = 18): LinearLayout = col().apply {
-        background = GradientDrawable().apply { setColor(0xFF151F32.toInt()); cornerRadius = dp(radius); setStroke(dpi(1), 0xFF26364D.toInt()) }
-        elevation = dp(3f)
+        background = if (Theme.liquidGlass) GlassDrawable(dp(radius), base = 0xA91A2940.toInt()) else GradientDrawable().apply { setColor(0xFF151F32.toInt()); cornerRadius = dp(radius); setStroke(dpi(1), 0xFF26364D.toInt()) }
+        elevation = if (Theme.liquidGlass) dp(8f) else dp(3f)
         setPadding(dpi(pad), dpi(pad), dpi(pad), dpi(pad))
     }
     private fun head(t: String): View = tv(t.uppercase(), 12f, Theme.accent2, true).apply { letterSpacing = 0.12f }
@@ -116,7 +116,7 @@ class MainActivity : Activity() {
     }
 
     private fun step(n: Int, s: String): View = row().apply {
-        val badge = tv("$n", 13f, Color.WHITE, true).apply { gravity = Gravity.CENTER; background = GlassDrawable(-1f, tint = Theme.accent) }
+        val badge = tv("$n", 13f, Color.WHITE, true).apply { gravity = Gravity.CENTER; background = if (Theme.liquidGlass) GlassDrawable(-1f, tint = Theme.accent, base = 0xB92B3D5B.toInt()) else GradientDrawable().apply { setColor(Theme.accent); shape = GradientDrawable.OVAL } }
         addView(badge, LinearLayout.LayoutParams(dpi(28), dpi(28)).apply { rightMargin = dpi(12) })
         addView(tv(s, 14f, Gl.white(215)), LinearLayout.LayoutParams(0, -2, 1f))
     }
@@ -243,7 +243,9 @@ class MainActivity : Activity() {
     private fun settingsPage(): ScrollView {
         val c = col()
         c.add(tv("Cài đặt", 30f, Color.WHITE, true)); c.add(tv("Tùy chỉnh nhận diện, AI và tự chơi", 14f, dim), 4)
-        c.add(section("Giao diện", swatchRow(),
+        c.add(section("Giao diện",
+            toggleRow("Liquid Glass", "Kính trong mờ, viền phản chiếu và highlight kiểu iOS", Theme.liquidGlass) { Theme.setLiquidGlass(this, it); recreate() },
+            swatchRow(),
             toggleRow("Nền chuyển động", "Hiệu ứng nền chuyển động nhẹ", Theme.animated(this)) { Theme.setAnimated(this, it); aurora.animated = it }), 20)
         c.add(section("Nhận diện",
             toggleRow("Tự dò vị trí bảng", "Tắt nếu bạn đã căn chỉnh tay (nút ⌖)", cfgP.getFloat("auto", 1f) >= 0.5f) { cfgP.edit().putFloat("auto", if (it) 1f else 0f).apply() },
