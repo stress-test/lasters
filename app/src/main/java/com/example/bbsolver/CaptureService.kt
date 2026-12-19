@@ -101,7 +101,7 @@ class CaptureService : Service() {
     }
 
     private fun buildBar() {
-        val b = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = GlassDrawable(dp(30f), base = 0xB00E1030.toInt()); setPadding(10, 8, 10, 8) }
+        val b = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = GlassDrawable(dp(30f), base = 0xFF111B2B.toInt()); setPadding(10, 8, 10, 8) }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE }
@@ -137,7 +137,7 @@ class CaptureService : Service() {
         })
         b.addView(handle); b.addView(col)
         barLp.gravity = Gravity.TOP or Gravity.START; barLp.x = 16; barLp.y = H / 2
-        if (Build.VERSION.SDK_INT >= 31) { barLp.flags = barLp.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND; barLp.blurBehindRadius = 40 }
+        // Không bật FLAG_BLUR_BEHIND: Android sẽ làm mờ toàn bộ game phía sau thanh nổi.
         bar = b; wm.addView(b, barLp)
     }
 
