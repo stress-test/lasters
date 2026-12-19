@@ -42,10 +42,10 @@ class MainActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Cfg.migrate(this); Theme.load(this)
-        window.statusBarColor = Color.TRANSPARENT; window.navigationBarColor = Color.TRANSPARENT
+        window.statusBarColor = 0xFF0B1220.toInt(); window.navigationBarColor = 0xFF0B1220.toInt()
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
         else window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        aurora = AuroraView(this).apply { animated = Theme.animated(this@MainActivity) }
+        aurora = AuroraView(this).apply { animated = false }
         holder = FrameLayout(this)
         tabs = Segmented(this, listOf("⌂\nTổng quan", "▤\nLịch sử", "⚙\nCài đặt"), 0, true) { showTab(it) }
         tabLp = FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(dpi(22), 0, dpi(22), dpi(16)) }
@@ -79,7 +79,11 @@ class MainActivity : Activity() {
     private fun col(): LinearLayout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     private fun row(): LinearLayout = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     private fun scroll(c: LinearLayout) = ScrollView(this).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(c, FrameLayout.LayoutParams(-1, -2)) }
-    private fun card(radius: Float = 28f, pad: Int = 18): LinearLayout = col().apply { background = GlassDrawable(dp(radius)); setPadding(dpi(pad), dpi(pad), dpi(pad), dpi(pad)) }
+    private fun card(radius: Float = 24f, pad: Int = 18): LinearLayout = col().apply {
+        background = GradientDrawable().apply { setColor(0xFF151F32.toInt()); cornerRadius = dp(radius); setStroke(dpi(1), 0xFF26364D.toInt()) }
+        elevation = dp(3f)
+        setPadding(dpi(pad), dpi(pad), dpi(pad), dpi(pad))
+    }
     private fun head(t: String): View = tv(t.uppercase(), 12f, Theme.accent2, true).apply { letterSpacing = 0.12f }
     private fun section(title: String, vararg rows: View): LinearLayout { val c = card(); c.add(head(title)); rows.forEach { c.add(it, 10) }; return c }
 
@@ -89,14 +93,14 @@ class MainActivity : Activity() {
     }
 
     private fun tile(label: String, value: String, onClick: () -> Unit): View {
-        val t = card(24f, 16)
+        val t = card(20f, 16)
         t.add(tv(label, 12f, dim)); t.add(tv(value, 20f, Color.WHITE, true), 6)
         t.pressable(); t.setOnClickListener { onClick() }
         return t
     }
 
     private fun bigTile(label: String, value: String): View {
-        val t = card(26f, 18)
+        val t = card(20f, 18)
         t.add(tv(value, 28f, Color.WHITE, true)); t.add(tv(label, 12.5f, dim), 6)
         return t
     }
@@ -148,14 +152,30 @@ class MainActivity : Activity() {
     // ---------- Trang chủ ----------
     private fun homePage(): ScrollView {
         val c = col()
-        c.add(tv("Block Blast", 32f, Color.WHITE, true))
+        val brand = row()
+        val mark = tv("BB", 14f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(13f) }
+        }
+        brand.addView(mark, LinearLayout.LayoutParams(dpi(42), dpi(42)).apply { rightMargin = dpi(12) })
+        val brandText = col()
+        brandText.add(tv("BLOCK BLAST", 11f, Theme.accent2, true).apply { letterSpacing = 0.16f })
+        brandText.add(tv("SOLVER", 25f, Color.WHITE, true), 2)
+        brand.addView(brandText)
+        c.add(brand)
+        c.add(tv("Trợ lý chiến thuật thông minh", 14f, dim), 8)
         c.add(tv("TRỢ LÝ CHIẾN THUẬT · BLOCK BLAST", 11f, Theme.accent2, true), 6)
         c.add(tv("Phân tích bàn chơi và tìm nước đi tối ưu", 14f, dim), 3)
 
-        val hero = card(34f, 20).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        val hero = card(28f, 20).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF202B49.toInt(), 0xFF17243A.toInt(), 0xFF151F32.toInt())).apply {
+                cornerRadius = dp(28f); setStroke(dpi(1), 0xFF39496A.toInt())
+            }
+        }
         val power = PowerButton(this).apply { running = isRunning(); setOnClickListener { toggle() } }
         hero.add(power, 0, -2, -2)
-        hero.add(tv(if (isRunning()) "Đang chạy" else "Đã sẵn sàng", 20f, Color.WHITE, true).apply { gravity = Gravity.CENTER }, 6)
+        hero.add(tv(if (isRunning()) "ĐANG HOẠT ĐỘNG" else "SẴN SÀNG KHỞI ĐỘNG", 12f, if (isRunning()) okC else Theme.accent2, true).apply { gravity = Gravity.CENTER; letterSpacing = 0.10f }, 8)
         hero.add(tv(if (isRunning()) "Mở game rồi bấm ▶ GIẢI trên thanh nổi" else "Chạm nút nguồn để bắt đầu quét màn hình", 13f, dim).apply { gravity = Gravity.CENTER }, 4)
         val caps = listOf("Chỉ hiện gợi ý nước đi, bạn tự kéo.", "Tự kéo 3 mảnh của một lượt rồi dừng.", "Tự chơi liên tục đến khi bạn dừng hoặc hết nước.")
         val cap = tv(caps[mode()], 12.5f, Gl.white(140)).apply { gravity = Gravity.CENTER }
@@ -163,7 +183,7 @@ class MainActivity : Activity() {
         hero.add(seg, 18); hero.add(cap, 8)
         c.add(hero, 20)
 
-        val st = card()
+        val st = card(22f, 18)
         st.add(head("Trạng thái"))
         st.add(statusRow("Hiển thị trên ứng dụng khác", Settings.canDrawOverlays(this), "Đã bật", "Chạm để bật") { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }, 8)
         st.add(statusRow("Dịch vụ Tự chơi (Trợ năng)", a11yOn(), "Đã bật", "Chạm để bật") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, 4)
@@ -178,7 +198,7 @@ class MainActivity : Activity() {
             tile("Kiểm tra", if (cfgP.getFloat("confirm", 1f) >= 0.5f) "Bật" else "Tắt") { tabs.select(2, true) },
             tile("Dò bảng", if (cfgP.getFloat("auto", 1f) >= 0.5f) "Tự động" else "Thủ công") { tabs.select(2, true) }), 14)
 
-        val g = card()
+        val g = card(22f, 18)
         g.add(head("Bắt đầu nhanh"))
         listOf("Chạm nút nguồn, cho phép quay màn hình.", "Mở Block Blast, bấm ▶ GIẢI trên thanh nổi.",
             "Kiểm tra khung xanh lá và khối màu trùng với game, sửa nếu lệch, rồi bấm GIẢI.",
@@ -195,7 +215,7 @@ class MainActivity : Activity() {
         val mins = t.ms / 60000
         c.add(pair(bigTile("Lần giải", "${t.hints}"), bigTile("Lượt tự chơi", "${t.turns}")), 20)
         c.add(pair(bigTile("Đường đã xóa", "${t.lines}"), bigTile("Thời gian chơi", if (mins >= 60) "${mins / 60}g ${mins % 60}p" else "$mins phút")), 14)
-        c.add(head("Lịch sử tự chơi"), 28)
+        c.add(head("PLAY HISTORY"), 28)
         val ss = Stats.sessions(this)
         if (ss.isEmpty()) {
             val e = card()
