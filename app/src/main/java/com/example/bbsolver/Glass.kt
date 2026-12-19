@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.*
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.RelativeSizeSpan
@@ -106,7 +107,7 @@ fun Context.tv(t: String, sp: Float, color: Int = Color.WHITE, bold: Boolean = f
 
 fun Context.glassButton(t: String, primary: Boolean = false, onClick: () -> Unit): TextView = tv(t, 15f, Color.WHITE, true).apply {
     gravity = Gravity.CENTER; setPadding(dpi(20), dpi(14), dpi(20), dpi(14))
-    background = GlassDrawable(-1f, tint = if (primary) Theme.accent else 0)
+    background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) } else GradientDrawable().apply { setColor(0xFF202C40.toInt()); cornerRadius = dp(18f); setStroke(dpi(1), 0xFF34445D.toInt()) }
     pressable(); setOnClickListener { onClick() }
 }
 
@@ -123,8 +124,8 @@ class Segmented(ctx: Context, private val labels: List<String>, sel: Int, privat
     private val pad = ctx.dpi(4)
 
     init {
-        background = GlassDrawable(-1f)
-        thumb.background = GlassDrawable(-1f, tint = Theme.accent)
+        background = GradientDrawable().apply { setColor(0xFF111B2B.toInt()); cornerRadius = dp(22f); setStroke(ctx.dpi(1), 0xFF26364D.toInt()) }
+        thumb.background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) }
         addView(thumb, FrameLayout.LayoutParams(0, 0).apply { setMargins(pad, pad, pad, pad) })
         labels.forEachIndexed { i, l ->
             val t = TextView(ctx).apply {
@@ -237,7 +238,7 @@ class PowerButton(ctx: Context) : View(ctx) {
             p.style = Paint.Style.STROKE; p.strokeWidth = context.dp(2.5f); p.color = Gl.withAlpha(Theme.accent2, (130 * (1 - ph)).toInt())
             c.drawCircle(cx, cy, rr * (1f + 0.55f * ph), p)
         }
-        val g = GlassDrawable(-1f, tint = if (running) Theme.accent else 0)
+        val g = GradientDrawable(GradientDrawable.Orientation.TL_BR, if (running) intArrayOf(Theme.accent, Theme.accent2) else intArrayOf(0xFF27354D.toInt(), 0xFF1B2940.toInt())).apply { cornerRadius = rr }
         g.setBounds((cx - rr).toInt(), (cy - rr).toInt(), (cx + rr).toInt(), (cy + rr).toInt()); g.draw(c)
         val ri = rr * 0.38f
         p.style = Paint.Style.STROKE; p.strokeWidth = context.dp(4.5f); p.strokeCap = Paint.Cap.ROUND; p.color = Color.WHITE
