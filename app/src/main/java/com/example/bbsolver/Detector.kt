@@ -115,13 +115,13 @@ object Detector {
         // ngưỡng "khác nền" tự thích nghi (Otsu trên phân bố khoảng cách tới màu nền), kẹp 28..60
         val hist = IntArray(256)
         run { var y = ty; while (y < ty + th) { var x = 0; while (x < f.W) { hist[Math.sqrt(d2(f.rgb(x, y), bgc).toDouble()).toInt().coerceAtMost(255)]++; x += 6 }; y += 6 } }
-        var tot = 0; var sa = 0L
-        for (i in 0 until 256) { tot += hist[i]; sa += i.toLong() * hist[i] }
+        var histTotal = 0; var sa = 0L
+        for (i in 0 until 256) { histTotal += hist[i]; sa += i.toLong() * hist[i] }
         var w0 = 0; var s0 = 0L; var bestV = -1.0; var thrD = 34
         for (i in 0 until 256) {
             w0 += hist[i]; s0 += i.toLong() * hist[i]
-            if (w0 == 0 || w0 == tot) continue
-            val m0 = s0.toDouble() / w0; val m1 = (sa - s0).toDouble() / (tot - w0)
+            if (w0 == 0 || w0 == histTotal) continue
+            val m0 = s0.toDouble() / w0; val m1 = (sa - s0).toDouble() / (histTotal - w0)
             val v = w0.toDouble() * (tot - w0) * (m0 - m1) * (m0 - m1)
             if (v > bestV) { bestV = v; thrD = i + 1 }
         }
