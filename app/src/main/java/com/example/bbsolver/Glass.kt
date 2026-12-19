@@ -117,7 +117,7 @@ fun Context.tv(t: String, sp: Float, color: Int = Color.WHITE, bold: Boolean = f
 
 fun Context.glassButton(t: String, primary: Boolean = false, onClick: () -> Unit): TextView = tv(t, 15f, Color.WHITE, true).apply {
     gravity = Gravity.CENTER; setPadding(dpi(20), dpi(14), dpi(20), dpi(14))
-    background = if (Theme.liquidGlass) GlassDrawable(dp(18f), base = 0xB91B2940.toInt(), tint = if (primary) Theme.accent else 0) else if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) } else GradientDrawable().apply { setColor(0xFF202C40.toInt()); cornerRadius = dp(18f); setStroke(dpi(1), 0xFF34445D.toInt()) }
+    background = if (Theme.liquidGlass) GlassDrawable(dp(18f), base = 0xB91B2940.toInt(), tint = if (primary) Theme.accent else 0) else if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = ctx.dp(18f) } else GradientDrawable().apply { setColor(0xFF202C40.toInt()); cornerRadius = dp(18f); setStroke(dpi(1), 0xFF34445D.toInt()) }
     pressable(); setOnClickListener { onClick() }
 }
 
@@ -134,8 +134,8 @@ class Segmented(ctx: Context, private val labels: List<String>, sel: Int, privat
     private val pad = ctx.dpi(4)
 
     init {
-        background = if (Theme.liquidGlass) GlassDrawable(dp(22f), base = 0xA91A2940.toInt()) else GradientDrawable().apply { setColor(0xFF111B2B.toInt()); cornerRadius = dp(22f); setStroke(ctx.dpi(1), 0xFF26364D.toInt()) }
-        thumb.background = if (Theme.liquidGlass) GlassDrawable(dp(18f), tint = Theme.accent, base = 0xB92B3D5B.toInt()) else GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) }
+        background = if (Theme.liquidGlass) GlassDrawable(ctx.dp(22f), base = 0xA91A2940.toInt()) else GradientDrawable().apply { setColor(0xFF111B2B.toInt()); cornerRadius = ctx.dp(22f); setStroke(ctx.dpi(1), 0xFF26364D.toInt()) }
+        thumb.background = if (Theme.liquidGlass) GlassDrawable(ctx.dp(18f), tint = Theme.accent, base = 0xB92B3D5B.toInt()) else GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) }
         addView(thumb, FrameLayout.LayoutParams(0, 0).apply { setMargins(pad, pad, pad, pad) })
         labels.forEachIndexed { i, l ->
             val t = TextView(ctx).apply {
