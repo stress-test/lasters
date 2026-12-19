@@ -117,7 +117,7 @@ fun Context.tv(t: String, sp: Float, color: Int = Color.WHITE, bold: Boolean = f
 
 fun Context.glassButton(t: String, primary: Boolean = false, onClick: () -> Unit): TextView = tv(t, 15f, Color.WHITE, true).apply {
     gravity = Gravity.CENTER; setPadding(dpi(20), dpi(14), dpi(20), dpi(14))
-    background = if (Theme.liquidGlass) GlassDrawable(dp(18f), base = 0xB91B2940.toInt(), tint = if (primary) Theme.accent else 0) else if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = ctx.dp(18f) } else GradientDrawable().apply { setColor(0xFF202C40.toInt()); cornerRadius = dp(18f); setStroke(dpi(1), 0xFF34445D.toInt()) }
+    background = if (Theme.liquidGlass) GlassDrawable(dp(18f), base = 0xB91B2940.toInt(), tint = if (primary) Theme.accent else 0) else if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.accent, Theme.accent2)).apply { cornerRadius = dp(18f) } else GradientDrawable().apply { setColor(0xFF202C40.toInt()); cornerRadius = dp(18f); setStroke(dpi(1), 0xFF34445D.toInt()) }
     pressable(); setOnClickListener { onClick() }
 }
 
