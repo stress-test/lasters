@@ -2,6 +2,7 @@ package com.example.bbsolver
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -46,7 +47,7 @@ class MainActivity : Activity() {
         else window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         aurora = AuroraView(this).apply { animated = Theme.animated(this@MainActivity) }
         holder = FrameLayout(this)
-        tabs = Segmented(this, listOf("🏠\nTrang chủ", "📊\nThống kê", "⚙️\nCài đặt"), 0, true) { showTab(it) }
+        tabs = Segmented(this, listOf("⌂\nTổng quan", "▤\nLịch sử", "⚙\nCài đặt"), 0, true) { showTab(it) }
         tabLp = FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(dpi(22), 0, dpi(22), dpi(16)) }
         root = FrameLayout(this).apply {
             addView(aurora, FrameLayout.LayoutParams(-1, -1))
@@ -148,7 +149,8 @@ class MainActivity : Activity() {
     private fun homePage(): ScrollView {
         val c = col()
         c.add(tv("Block Blast", 32f, Color.WHITE, true))
-        c.add(tv("Solver · AI tự chơi", 14f, dim), 4)
+        c.add(tv("TRỢ LÝ CHIẾN THUẬT · BLOCK BLAST", 11f, Theme.accent2, true), 6)
+        c.add(tv("Phân tích bàn chơi và tìm nước đi tối ưu", 14f, dim), 3)
 
         val hero = card(34f, 20).apply { gravity = Gravity.CENTER_HORIZONTAL }
         val power = PowerButton(this).apply { running = isRunning(); setOnClickListener { toggle() } }
@@ -182,6 +184,7 @@ class MainActivity : Activity() {
             "Kiểm tra khung xanh lá và khối màu trùng với game, sửa nếu lệch, rồi bấm GIẢI.",
             "AI tính xong sẽ hiện đủ 3 nước đi. Muốn app tự kéo: chọn chế độ ① hoặc ∞.").forEachIndexed { i, s -> g.add(step(i + 1, s), if (i == 0) 12 else 10) }
         c.add(g, 16)
+        c.add(section("Tiện ích", glassButton("Hướng dẫn sử dụng", true) { showGuide() }, glassButton("Chia sẻ báo cáo thống kê") { shareStats() }), 16)
         return scroll(c)
     }
 
@@ -200,7 +203,8 @@ class MainActivity : Activity() {
             e.add(tv("Chọn chế độ ① hoặc ∞ ở Trang chủ để bắt đầu.", 13f, dim).apply { gravity = Gravity.CENTER }, 6)
             c.add(e, 10)
         } else ss.forEach { c.add(sessionCard(it), 10) }
-        if (t.sessions > 0 || t.hints > 0) c.add(glassButton("Xóa thống kê") { Stats.clear(this); showTab(1, false) }, 22)
+        c.add(glassButton("Chia sẻ báo cáo", true) { shareStats() }, 12)
+        if (t.sessions > 0 || t.hints > 0) c.add(glassButton("Xóa thống kê") { AlertDialog.Builder(this).setTitle("Xóa dữ liệu thống kê?").setMessage("Thao tác này không thể hoàn tác.").setNegativeButton("Hủy", null).setPositiveButton("Xóa") { _, _ -> Stats.clear(this); showTab(1, false) }.show() }, 12)
         return scroll(c)
     }
 
@@ -220,7 +224,7 @@ class MainActivity : Activity() {
         val c = col()
         c.add(tv("Cài đặt", 30f, Color.WHITE, true)); c.add(tv("Tùy chỉnh nhận diện, AI và tự chơi", 14f, dim), 4)
         c.add(section("Giao diện", swatchRow(),
-            toggleRow("Nền chuyển động", "Quầng sáng trôi chậm phía sau kính", Theme.animated(this)) { Theme.setAnimated(this, it); aurora.animated = it }), 20)
+            toggleRow("Nền chuyển động", "Hiệu ứng nền chuyển động nhẹ", Theme.animated(this)) { Theme.setAnimated(this, it); aurora.animated = it }), 20)
         c.add(section("Nhận diện",
             toggleRow("Tự dò vị trí bảng", "Tắt nếu bạn đã căn chỉnh tay (nút ⌖)", cfgP.getFloat("auto", 1f) >= 0.5f) { cfgP.edit().putFloat("auto", if (it) 1f else 0f).apply() },
             toggleRow("Kiểm tra trước khi giải", "Hiện nhận diện ngay trên game để bạn xác nhận", cfgP.getFloat("confirm", 1f) >= 0.5f) { cfgP.edit().putFloat("confirm", if (it) 1f else 0f).apply() },
@@ -242,14 +246,29 @@ class MainActivity : Activity() {
             tv("Độ lệch kéo đã học: hàng %+.1f · cột %+.1f".format(offR, offC), 12.5f, dim),
             glassButton("Đặt lại độ lệch kéo") { cfgP.edit().remove("offR").remove("offC").apply(); showTab(2, false) }), 16)
         c.add(section("Dữ liệu",
-            glassButton("Đặt lại toàn bộ cài đặt") { Cfg.reset(this); recreate() },
+            glassButton("Đặt lại toàn bộ cài đặt") { AlertDialog.Builder(this).setTitle("Khôi phục mặc định?").setMessage("Các tùy chỉnh nhận diện và AI sẽ trở về ban đầu.").setNegativeButton("Hủy", null).setPositiveButton("Khôi phục") { _, _ -> Cfg.reset(this); recreate() }.show() },
             glassButton("Xóa thống kê") { Stats.clear(this); Toast.makeText(this, "Đã xóa thống kê", Toast.LENGTH_SHORT).show() }), 16)
         c.add(section("Giới thiệu",
-            tv("Block Blast Solver 2.0", 15f, Color.WHITE, true),
+            tv("Block Blast Solver · 3.0", 15f, Color.WHITE, true),
             tv("Giải bằng beam search kết hợp AI mô phỏng nhiều lượt. Tự chơi qua dịch vụ Trợ năng; có thể vi phạm điều khoản của game, hãy cân nhắc khi dùng với tài khoản quan trọng.", 12.5f, dim)), 16)
         return scroll(c)
     }
 
+    private fun showGuide() {
+        AlertDialog.Builder(this).setTitle("Bắt đầu trong 4 bước")
+            .setMessage("1. Bật quyền Hiển thị trên ứng dụng khác.\n\n2. Chạm nút khởi động và cấp quyền ghi màn hình.\n\n3. Mở Block Blast, nhấn nút GIẢI trên thanh công cụ nổi.\n\n4. Kiểm tra khung nhận diện. Nếu chưa chính xác, chỉnh lại ô/mảnh rồi mới xác nhận.\n\nChế độ Gợi ý chỉ đưa ra nước đi; chế độ 1 lượt hoặc Liên tục có thể tự kéo bằng Trợ năng.")
+            .setPositiveButton("Đã hiểu", null)
+            .setNeutralButton("Mở cài đặt quyền") { _, _ -> startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
+            .show()
+    }
+
+    private fun shareStats() {
+        val t = Stats.totals(this)
+        val mins = t.ms / 60000
+        val report = "BLOCK BLAST SOLVER · BÁO CÁO\n" + "Số lần giải: ${t.hints}\nLượt tự chơi: ${t.turns}\nĐường đã xóa: ${t.lines}\n" + "Thời gian: ${if (mins >= 60) "${mins / 60} giờ ${mins % 60} phút" else "$mins phút"}\nSố phiên: ${t.sessions}\n\nĐược tạo từ Block Blast Solver."
+        val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, "Báo cáo Block Blast Solver"); putExtra(Intent.EXTRA_TEXT, report) }
+        startActivity(Intent.createChooser(send, "Chia sẻ báo cáo"))
+    }
     // ---------- Dịch vụ quét ----------
     private fun toggle() {
         if (isRunning()) {
